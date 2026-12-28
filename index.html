@@ -1,0 +1,1014 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MacroTrack" />
+  <title>MacroTrack Pro</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: rgba(30, 41, 59, 0.90);
+      --card-2: #243349;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #22c55e;
+      --accent-2: #10b981;
+      --prot: #38bdf8;
+      --carb: #fbbf24;
+      --fat: #f472b6;
+      --treat: #fb923c;
+      --micro: #a78bfa;
+      --danger: #f87171;
+      --border: rgba(148, 163, 184, 0.16);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif; }
+    body {
+      background:
+        radial-gradient(circle at 12% 0%, rgba(34, 197, 94, 0.14), transparent 42%),
+        radial-gradient(circle at 92% 10%, rgba(56, 189, 248, 0.12), transparent 38%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 92px;
+      max-width: 540px;
+      margin: 0 auto;
+    }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    header h1 { font-size: 1.45rem; font-weight: 850; letter-spacing: -0.6px; }
+    header h1 span { background: linear-gradient(90deg, var(--accent), var(--prot)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .icon-btn {
+      background: var(--card); border: 1px solid var(--border); color: var(--text);
+      padding: 8px 11px; border-radius: 12px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; backdrop-filter: blur(12px);
+    }
+    .nav-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(15, 23, 42, 0.94); border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 10px 22px;
+      backdrop-filter: blur(16px); z-index: 50; max-width: 540px; margin: 0 auto;
+    }
+    .nav-item {
+      flex: 1; text-align: center; color: var(--muted); font-size: 0.72rem;
+      font-weight: 650; cursor: pointer; padding: 4px 0; border-radius: 10px;
+    }
+    .nav-item .ico { font-size: 1.25rem; display: block; margin-bottom: 2px; }
+    .nav-item.active { color: var(--accent); }
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--card); border-radius: 14px; padding: 8px 12px;
+      margin-bottom: 12px; border: 1px solid var(--border);
+    }
+    .date-bar button { background: none; border: none; color: var(--text); font-size: 1.25rem; padding: 4px 12px; cursor: pointer; }
+    .date-bar span { font-weight: 700; font-size: 0.94rem; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px; margin-bottom: 14px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.25); backdrop-filter: blur(12px);
+    }
+    .card-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .card-title h2, .card-title h3 { font-size: 0.98rem; font-weight: 750; }
+    .card-title small { color: var(--muted); font-size: 0.76rem; }
+    .row { display: flex; gap: 10px; margin-bottom: 10px; }
+    .row > * { flex: 1; }
+    label { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 4px; font-weight: 650; }
+    input, select, textarea {
+      width: 100%; background: rgba(15, 23, 42, 0.85); border: 1px solid var(--border);
+      color: var(--text); padding: 10px 12px; border-radius: 12px; font-size: 0.94rem; outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); }
+    .btn {
+      width: 100%; background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #052e16; border: none; padding: 11px; border-radius: 13px;
+      font-weight: 800; font-size: 0.93rem; cursor: pointer;
+    }
+    .btn-sm { padding: 7px 11px; font-size: 0.8rem; width: auto; border-radius: 10px; }
+    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-danger { background: rgba(248, 113, 113, 0.16); color: var(--danger); border: 1px solid rgba(248, 113, 113, 0.35); }
+    .btn-treat { background: rgba(251, 146, 60, 0.16); color: #fed7aa; border: 1px solid rgba(251, 146, 60, 0.38); }
+    .dash { display: flex; align-items: center; gap: 16px; margin-top: 6px; }
+    .ring-wrap { position: relative; width: 120px; height: 120px; flex-shrink: 0; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 120px; height: 120px; }
+    .ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    .ring-center strong { font-size: 1.3rem; font-weight: 800; }
+    .ring-center small { font-size: 0.7rem; color: var(--muted); }
+    .macros { flex: 1; display: flex; flex-direction: column; gap: 9px; }
+    .macro-item .top { display: flex; justify-content: space-between; font-size: 0.79rem; margin-bottom: 3px; font-weight: 600; }
+    .bar { height: 8px; background: rgba(15, 23, 42, 0.9); border-radius: 99px; overflow: hidden; }
+    .bar > div { height: 100%; border-radius: 99px; transition: width 0.25s; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .pill {
+      font-size: 0.74rem; font-weight: 650; padding: 5px 9px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.8); border: 1px solid var(--border); color: var(--text);
+    }
+    .pill.ok { border-color: rgba(34, 197, 94, 0.45); color: #86efac; }
+    .pill.treat { border-color: rgba(251, 146, 60, 0.45); color: #fed7aa; }
+    .tabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .tab {
+      flex: 1; text-align: center; padding: 8px 6px; border-radius: 11px;
+      background: rgba(15, 23, 42, 0.75); color: var(--muted); font-size: 0.78rem;
+      font-weight: 700; cursor: pointer; border: 1px solid var(--border);
+    }
+    .tab.active { background: var(--accent); color: #052e16; border-color: transparent; }
+    .toggle-flex {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(15, 23, 42, 0.65); border: 1px solid var(--border);
+      padding: 9px 12px; border-radius: 12px; margin-bottom: 10px; font-size: 0.84rem;
+    }
+    .toggle-flex input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+    .food-item {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+      padding: 10px 0; border-top: 1px solid var(--border); cursor: pointer;
+    }
+    .food-item .info strong { font-size: 0.91rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .food-item .info small { font-size: 0.75rem; color: var(--muted); display: block; margin-top: 2px; }
+    .badge {
+      font-size: 0.65rem; font-weight: 750; padding: 2px 6px; border-radius: 6px;
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .badge-nat { background: rgba(34, 197, 94, 0.16); color: #86efac; }
+    .badge-treat { background: rgba(251, 146, 60, 0.2); color: #fed7aa; }
+    .chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 5px; }
+    .chip {
+      font-size: 0.68rem; padding: 2px 7px; border-radius: 999px;
+      background: rgba(167, 139, 250, 0.14); color: #ddd6fe; border: 1px solid rgba(167, 139, 250, 0.28);
+    }
+    .del-btn { background: none; border: none; color: var(--danger); font-size: 1.2rem; padding: 2px 6px; cursor: pointer; }
+    .status { font-size: 0.8rem; color: var(--muted); margin-top: 8px; min-height: 18px; line-height: 1.38; }
+    .micro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .micro-box {
+      background: rgba(15, 23, 42, 0.72); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px;
+    }
+    .micro-box span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .micro-box strong { font-size: 0.94rem; color: var(--text); }
+    .micro-box small { font-size: 0.68rem; color: var(--muted); }
+    .view { display: none; }
+    .view.active { display: block; }
+    .week-bars { display: flex; align-items: flex-end; gap: 6px; height: 110px; margin-top: 10px; padding-top: 10px; }
+    .w-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+    .w-bar { width: 100%; border-radius: 6px 6px 2px 2px; background: var(--accent); min-height: 4px; transition: height 0.25s; }
+    .w-bar.over { background: var(--treat); }
+    .w-lbl { font-size: 0.68rem; color: var(--muted); }
+    .w-val { font-size: 0.65rem; color: var(--text); }
+    .search-results { max-height: 190px; overflow-y: auto; margin-top: 8px; }
+    .search-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; border-radius: 10px; cursor: pointer;
+      background: rgba(15, 23, 42, 0.75); margin-bottom: 6px; border: 1px solid var(--border);
+    }
+    .modal-bg { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.74); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 99; }
+    .modal-bg.open { display: flex; }
+    .modal { background: #162033; border: 1px solid var(--border); border-radius: 20px; padding: 18px; width: 100%; max-width: 430px; max-height: 85vh; overflow-y: auto; }
+    .modal h2 { font-size: 1.12rem; margin-bottom: 8px; }
+    .hint { font-size: 0.79rem; color: var(--muted); line-height: 1.45; margin-bottom: 10px; }
+    .treat-meter { height: 10px; background: rgba(15, 23, 42, 0.9); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+    .treat-meter > div { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent), var(--treat)); transition: width 0.25s; }
+    .fav-item {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 10px; border-radius: 12px; background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border); margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Macro<span>Track</span></h1>
+    <div style="display:flex; gap:6px;">
+      <button class="icon-btn" onclick="openSettings()">⚙️ API</button>
+      <button class="icon-btn" onclick="openBackup()">💾</button>
+      <button class="icon-btn" onclick="openReset()">🗑️</button>
+    </div>
+  </header>
+
+  <!-- VIEW 1: DIARIO -->
+  <div id="view-diary" class="view active">
+    <div class="date-bar">
+      <button onclick="changeDay(-1)">‹</button>
+      <span id="dateLabel"></span>
+      <button onclick="changeDay(1)">›</button>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Obiettivo kcal</label>
+          <input type="number" id="kcalInput" value="1500" min="800" max="6000" onchange="saveTargets()" />
+        </div>
+        <div>
+          <label>Strategia</label>
+          <select id="goalSelect" onchange="saveTargets()">
+            <option value="cut">Dimagrire (35P / 35C / 30G)</option>
+            <option value="recomp">Ricomposizione (35P / 40C / 25G)</option>
+            <option value="maint">Mantenimento (30P / 45C / 25G)</option>
+            <option value="bulk">Massa (25P / 50C / 25G)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="dash">
+        <div class="ring-wrap">
+          <svg viewBox="0 0 120 120">
+            <circle cx="60" cy="60" r="50" stroke="#0f172a" stroke-width="11" fill="none" />
+            <circle id="ring" cx="60" cy="60" r="50" stroke="#22c55e" stroke-width="11" fill="none"
+              stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" />
+          </svg>
+          <div class="ring-center">
+            <strong id="kcalEaten">0</strong>
+            <small id="kcalLeft">/ 1500 kcal</small>
+          </div>
+        </div>
+        <div class="macros">
+          <div class="macro-item">
+            <div class="top"><span>Proteine</span><span id="protText">0 / 0 g</span></div>
+            <div class="bar"><div id="protBar" style="background:var(--prot); width:0%"></div></div>
+          </div>
+          <div class="macro-item">
+            <div class="top"><span>Carboidrati</span><span id="carbText">0 / 0 g</span></div>
+            <div class="bar"><div id="carbBar" style="background:var(--carb); width:0%"></div></div>
+          </div>
+          <div class="macro-item">
+            <div class="top"><span>Grassi</span><span id="fatText">0 / 0 g</span></div>
+            <div class="bar"><div id="fatBar" style="background:var(--fat); width:0%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="pill-row">
+        <span class="pill ok" id="satietyPill">Sazietà: —</span>
+        <span class="pill treat" id="treatBudgetPill">Extra liberi: 0 kcal</span>
+        <span class="pill" id="weekAvgPill">Media 7g: —</span>
+      </div>
+
+      <div id="gentleAdvice" class="status" style="margin-top:10px; color:#cbd5e1;"></div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Pasto</label>
+          <select id="mealSelect">
+            <option value="Colazione">Colazione</option>
+            <option value="Pranzo">Pranzo</option>
+            <option value="Cena">Cena</option>
+            <option value="Spuntini">Spuntini</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="copyYesterday()">📋 Copia da ieri</button>
+        </div>
+      </div>
+
+      <label class="toggle-flex">
+        <span>🍪 Segna come <strong>Sfizio / Extra</strong> (regola 80/20)</span>
+        <input type="checkbox" id="isTreatCheck" />
+      </label>
+
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('ai', this)">✨ AI / Smart</div>
+        <div class="tab" onclick="switchTab('db', this)">🔍 Database</div>
+        <div class="tab" onclick="switchTab('manual', this)">✍️ Manuale</div>
+        <div class="tab" onclick="switchTab('fav', this)">⭐ Preferiti</div>
+      </div>
+
+      <div id="tab-ai">
+        <label>Descrivi cosa hai mangiato</label>
+        <textarea id="aiInput" rows="2" placeholder="Es: 150g yogurt greco 0%, 10g semi di chia, 30g marmellata light"></textarea>
+        <button class="btn" style="margin-top:8px;" onclick="estimateAndAdd()">Stima e Aggiungi</button>
+        <div class="status" id="aiStatus">Con chiave API stima anche vitamine, minerali e categoria naturale/sfizio.</div>
+      </div>
+
+      <div id="tab-db" style="display:none;">
+        <div class="row">
+          <input type="text" id="dbSearch" placeholder="Cerca alimento..." oninput="renderDb()" />
+          <input type="number" id="dbGrams" value="100" min="1" style="max-width:90px;" />
+        </div>
+        <div class="search-results" id="dbResults"></div>
+      </div>
+
+      <div id="tab-manual" style="display:none;">
+        <div class="row"><input type="text" id="mName" placeholder="Nome alimento" /></div>
+        <div class="row">
+          <div><label>Kcal</label><input type="number" id="mKcal" placeholder="0" /></div>
+          <div><label>Prot (g)</label><input type="number" id="mProt" placeholder="0" /></div>
+          <div><label>Carb (g)</label><input type="number" id="mCarb" placeholder="0" /></div>
+          <div><label>Grassi (g)</label><input type="number" id="mFat" placeholder="0" /></div>
+        </div>
+        <button class="btn" onclick="addManual()">Aggiungi Pasto</button>
+      </div>
+
+      <div id="tab-fav" style="display:none;">
+        <div id="favList"></div>
+      </div>
+    </div>
+
+    <div id="mealsContainer"></div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>🧬 Micronutrienti del giorno</h3>
+        <small>Tocca un alimento per i dettagli</small>
+      </div>
+      <div class="micro-grid" id="microSummary"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 2: EXTRA & BILANCIO 80/20 -->
+  <div id="view-extra" class="view">
+    <div class="card">
+      <div class="card-title">
+        <h2>🍪 Bilancio 80/20 (Naturali vs Sfizi)</h2>
+        <small>Senza sensi di colpa</small>
+      </div>
+      <p class="hint">Quando l'80% delle tue calorie arriva da cibi naturali e proteici, puoi goderti il restante 20% come sfizio pianificato (gelato, Nutella, pizza, dolci) restando comunque in perfetta forma.</p>
+      <div class="micro-grid">
+        <div class="micro-box"><span>Budget sfizi (20%)</span><strong id="treatBudgetVal">300 kcal</strong><small>su obiettivo giornaliero</small></div>
+        <div class="micro-box"><span>Sfizi usati oggi</span><strong id="treatUsedVal">0 kcal</strong><small id="treatLeftVal">rimangono 300 kcal</small></div>
+      </div>
+      <div class="treat-meter"><div id="treatMeterBar" style="width:0%"></div></div>
+      <div class="status" id="treatMsg"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>💡 Cosa posso concedermi oggi?</h3>
+        <small>Stima rapida</small>
+      </div>
+      <p class="hint">Inserisci uno sfizio e guarda subito se rientra nel tuo budget 80/20 e nel totale calorico della giornata.</p>
+      <div class="row">
+        <input type="text" id="checkTreatInput" placeholder="Es: 2 cucchiai di nutella, 1 cono gelato..." />
+      </div>
+      <button class="btn btn-treat" onclick="checkTreatFit()">Verifica se ci sta</button>
+      <div class="status" id="checkTreatResult"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>⚖️ Peso & Misure di oggi</h3>
+        <small>Solo per vedere il trend</small>
+      </div>
+      <div class="row">
+        <div><label>Peso (kg)</label><input type="number" step="0.1" id="bodyWeight" placeholder="es. 63.5" /></div>
+        <div><label>Vita (cm)</label><input type="number" step="0.5" id="bodyWaist" placeholder="es. 72" /></div>
+        <div><label>Fianchi (cm)</label><input type="number" step="0.5" id="bodyHips" placeholder="es. 96" /></div>
+      </div>
+      <button class="btn btn-secondary" onclick="saveBodyMetrics()">Salva misurazione</button>
+      <div class="status" id="bodyStatus"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>🏃‍♀️ Movimento & NEAT</h3>
+        <small>Energia attiva</small>
+      </div>
+      <div class="row">
+        <div><label>Passi</label><input type="number" id="actSteps" placeholder="es. 8000" /></div>
+        <div><label>Allenamento (min)</label><input type="number" id="actMin" placeholder="es. 45" /></div>
+      </div>
+      <button class="btn btn-secondary" onclick="saveActivity()">Salva attività</button>
+      <div class="status" id="actStatus"></div>
+    </div>
+  </div>
+
+  <!-- VIEW 3: TREND & PROGRESSI -->
+  <div id="view-trend" class="view">
+    <div class="card">
+      <div class="card-title">
+        <h2>📈 Media Settimanale (Ultimi 7 giorni)</h2>
+        <small>Il corpo ragiona a settimana</small>
+      </div>
+      <div class="micro-grid">
+        <div class="micro-box"><span>Media kcal/giorno</span><strong id="avgKcal7">0 kcal</strong><small id="avgDiff7">in linea</small></div>
+        <div class="micro-box"><span>Media proteine</span><strong id="avgProt7">0 g</strong><small>sazietà & massa magra</small></div>
+      </div>
+      <div class="week-bars" id="weekBars"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <h3>⚖️ Storico Peso (ultime voci)</h3>
+        <small>Trend reale</small>
+      </div>
+      <div id="weightHistory" class="hint">Nessuna pesata salvata.</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="nav-bar">
+    <div class="nav-item active" onclick="switchView('diary', this)"><span class="ico">📓</span>Diario</div>
+    <div class="nav-item" onclick="switchView('extra', this)"><span class="ico">🍪</span>Extra 80/20</div>
+    <div class="nav-item" onclick="switchView('trend', this)"><span class="ico">📈</span>Trend</div>
+  </nav>
+
+  <!-- Settings Modal -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2>Impostazioni Chiave API Gemini</h2>
+      <p class="hint">La chiave resta salvata <strong>solo sul tuo iPhone</strong> (localStorage) e non viene pubblicata su GitHub.</p>
+      <label>Gemini API Key</label>
+      <input type="password" id="apiKeyInput" placeholder="Incolla la tua chiave API..." />
+      <div class="row" style="margin-top:12px;">
+        <button class="btn btn-secondary" onclick="closeModal('settingsModal')">Chiudi</button>
+        <button class="btn" onclick="saveApiKey()">Salva</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Backup Modal -->
+  <div class="modal-bg" id="backupModal">
+    <div class="modal">
+      <h2>Backup & Ripristino Dati</h2>
+      <p class="hint">Esporta tutti i tuoi pasti, preferiti e misure in JSON così non perdi mai il tuo storico.</p>
+      <button class="btn" onclick="exportJSON()">⬇️ Scarica Backup JSON</button>
+      <label style="margin-top:14px;">Oppure importa un file JSON</label>
+      <input type="file" id="importFile" accept=".json" onchange="importJSON(event)" />
+      <button class="btn btn-secondary" style="margin-top:12px;" onclick="closeModal('backupModal')">Chiudi</button>
+    </div>
+  </div>
+
+  <!-- Detail Modal -->
+  <div class="modal-bg" id="detailModal">
+    <div class="modal">
+      <h2 id="detailTitle">Dettaglio alimento</h2>
+      <p class="hint" id="detailMacros"></p>
+      <div class="micro-grid" id="detailMicros"></div>
+      <div class="row" style="margin-top:14px;">
+        <button class="btn btn-secondary" onclick="saveCurrentToFav()">⭐ Salva nei preferiti</button>
+        <button class="btn" onclick="closeModal('detailModal')">Chiudi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Modal -->
+  <div class="modal-bg" id="resetModal">
+    <div class="modal">
+      <h2>Azzerare la giornata?</h2>
+      <p class="hint">Eliminerai solo i pasti di questa data.</p>
+      <div class="row">
+        <button class="btn btn-secondary" onclick="closeModal('resetModal')">Annulla</button>
+        <button class="btn btn-danger" onclick="confirmReset()">Azzera</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EMPTY_MICRO = { fibre: 0, ferro: 0, calcio: 0, potassio: 0, magnesio: 0, vitC: 0, vitD: 0, vitB12: 0 };
+
+    const FOOD_DB = [
+      { n: "petto di pollo", k: 110, p: 23, c: 0, f: 1.2, t: false, m: { fibre: 0, ferro: 0.7, calcio: 11, potassio: 334, magnesio: 29, vitC: 0, vitD: 0.1, vitB12: 0.3 } },
+      { n: "albume", k: 52, p: 11, c: 0.7, f: 0.2, t: false, m: { fibre: 0, ferro: 0.1, calcio: 7, potassio: 163, magnesio: 11, vitC: 0, vitD: 0, vitB12: 0.1 } },
+      { n: "yogurt greco 0%", k: 57, p: 10, c: 4, f: 0, t: false, m: { fibre: 0, ferro: 0.1, calcio: 110, potassio: 141, magnesio: 11, vitC: 0, vitD: 0, vitB12: 0.7 } },
+      { n: "yogurt greco", k: 57, p: 10, c: 4, f: 0, t: false, m: { fibre: 0, ferro: 0.1, calcio: 110, potassio: 141, magnesio: 11, vitC: 0, vitD: 0, vitB12: 0.7 } },
+      { n: "marmellata light", k: 115, p: 0.3, c: 28, f: 0.1, t: true, m: { fibre: 1.2, ferro: 0.3, calcio: 15, potassio: 80, magnesio: 6, vitC: 12, vitD: 0, vitB12: 0 } },
+      { n: "semi di chia", k: 486, p: 16.5, c: 42, f: 30.7, t: false, m: { fibre: 34.4, ferro: 7.7, calcio: 631, potassio: 407, magnesio: 335, vitC: 1.6, vitD: 0, vitB12: 0 } },
+      { n: "riso basmati", k: 350, p: 8, c: 77, f: 0.9, t: false, m: { fibre: 1.4, ferro: 0.8, calcio: 10, potassio: 115, magnesio: 25, vitC: 0, vitD: 0, vitB12: 0 } },
+      { n: "pane", k: 265, p: 9, c: 49, f: 3.2, t: false, m: { fibre: 2.7, ferro: 1.5, calcio: 30, potassio: 140, magnesio: 24, vitC: 0, vitD: 0, vitB12: 0 } },
+      { n: "olio evo", k: 884, p: 0, c: 0, f: 100, t: false, m: { fibre: 0, ferro: 0.6, calcio: 1, potassio: 0, magnesio: 0, vitC: 0, vitD: 0, vitB12: 0 } },
+      { n: "olio", k: 884, p: 0, c: 0, f: 100, t: false, m: { fibre: 0, ferro: 0.6, calcio: 1, potassio: 0, magnesio: 0, vitC: 0, vitD: 0, vitB12: 0 } },
+      { n: "tacchino", k: 115, p: 24, c: 0, f: 1.5, t: false, m: { fibre: 0, ferro: 0.8, calcio: 12, potassio: 290, magnesio: 27, vitC: 0, vitD: 0.1, vitB12: 0.4 } },
+      { n: "salmone", k: 208, p: 20, c: 0, f: 13, t: false, m: { fibre: 0, ferro: 0.8, calcio: 12, potassio: 363, magnesio: 27, vitC: 0, vitD: 11, vitB12: 3.2 } },
+      { n: "uovo", k: 143, p: 13, c: 0.7, f: 9.5, t: false, m: { fibre: 0, ferro: 1.8, calcio: 56, potassio: 138, magnesio: 12, vitC: 0, vitD: 2, vitB12: 1.1 } },
+      { n: "banana", k: 89, p: 1.1, c: 23, f: 0.3, t: false, m: { fibre: 2.6, ferro: 0.3, calcio: 5, potassio: 358, magnesio: 27, vitC: 8.7, vitD: 0, vitB12: 0 } },
+      { n: "nutella", k: 539, p: 6.3, c: 57.5, f: 30.9, t: true, m: { fibre: 3.4, ferro: 2.5, calcio: 120, potassio: 260, magnesio: 65, vitC: 0, vitD: 0, vitB12: 0.2 } },
+      { n: "gelato", k: 207, p: 3.5, c: 24, f: 11, t: true, m: { fibre: 0.7, ferro: 0.1, calcio: 128, potassio: 199, magnesio: 14, vitC: 0.6, vitD: 0.2, vitB12: 0.4 } },
+      { n: "cioccolato fondente", k: 546, p: 5, c: 61, f: 31, t: true, m: { fibre: 7, ferro: 8, calcio: 56, potassio: 559, magnesio: 146, vitC: 0, vitD: 0, vitB12: 0 } }
+    ];
+
+    const RATIOS = {
+      cut:    { p: 0.35, c: 0.35, f: 0.30 },
+      recomp: { p: 0.35, c: 0.40, f: 0.25 },
+      maint:  { p: 0.30, c: 0.45, f: 0.25 },
+      bulk:   { p: 0.25, c: 0.50, f: 0.25 }
+    };
+
+    let currentDate = new Date().toISOString().slice(0, 10);
+    let data = JSON.parse(localStorage.getItem("macrotrack_data") || "{}");
+    let targets = JSON.parse(localStorage.getItem("macrotrack_targets") || '{"kcal":1500,"goal":"cut"}');
+    let favs = JSON.parse(localStorage.getItem("macrotrack_favs") || "[]");
+    let bodyLog = JSON.parse(localStorage.getItem("macrotrack_body") || "{}");
+    let actLog = JSON.parse(localStorage.getItem("macrotrack_act") || "{}");
+    let currentDetailItem = null;
+
+    function normMicro(m = {}) {
+      return {
+        fibre: +(Number(m.fibre) || 0).toFixed(1),
+        ferro: +(Number(m.ferro) || 0).toFixed(1),
+        calcio: Math.round(Number(m.calcio) || 0),
+        potassio: Math.round(Number(m.potassio) || 0),
+        magnesio: Math.round(Number(m.magnesio) || 0),
+        vitC: +(Number(m.vitC) || 0).toFixed(1),
+        vitD: +(Number(m.vitD) || 0).toFixed(1),
+        vitB12: +(Number(m.vitB12) || 0).toFixed(2)
+      };
+    }
+
+    function saveAll() {
+      localStorage.setItem("macrotrack_data", JSON.stringify(data));
+      localStorage.setItem("macrotrack_targets", JSON.stringify(targets));
+      localStorage.setItem("macrotrack_favs", JSON.stringify(favs));
+      localStorage.setItem("macrotrack_body", JSON.stringify(bodyLog));
+      localStorage.setItem("macrotrack_act", JSON.stringify(actLog));
+    }
+
+    function getDayItems(dateStr = currentDate) {
+      if (!data[dateStr]) data[dateStr] = [];
+      return data[dateStr];
+    }
+
+    function switchView(v, el) {
+      document.querySelectorAll(".view").forEach(x => x.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach(x => x.classList.remove("active"));
+      document.getElementById("view-" + v).classList.add("active");
+      el.classList.add("active");
+      render();
+    }
+
+    function changeDay(delta) {
+      const d = new Date(currentDate);
+      d.setDate(d.getDate() + delta);
+      currentDate = d.toISOString().slice(0, 10);
+      render();
+    }
+
+    function saveTargets() {
+      targets.kcal = Math.max(800, Number(document.getElementById("kcalInput").value) || 1500);
+      targets.goal = document.getElementById("goalSelect").value;
+      saveAll();
+      render();
+    }
+
+    function switchTab(id, el) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      ["ai", "db", "manual", "fav"].forEach(k => {
+        document.getElementById("tab-" + k).style.display = k === id ? "block" : "none";
+      });
+      if (id === "db") renderDb();
+      if (id === "fav") renderFavs();
+    }
+
+    function copyYesterday() {
+      const d = new Date(currentDate);
+      d.setDate(d.getDate() - 1);
+      const yStr = d.toISOString().slice(0, 10);
+      const yItems = data[yStr] || [];
+      if (!yItems.length) {
+        document.getElementById("aiStatus").textContent = "Nessun pasto registrato ieri.";
+        return;
+      }
+      const cloned = yItems.map(x => ({ ...x, id: Date.now() + Math.random() }));
+      getDayItems().push(...cloned);
+      saveAll();
+      render();
+      document.getElementById("aiStatus").textContent = `Copiati ${cloned.length} alimenti da ieri.`;
+    }
+
+    function renderDb() {
+      const q = document.getElementById("dbSearch").value.toLowerCase().trim();
+      const grams = Math.max(1, Number(document.getElementById("dbGrams").value) || 100);
+      const list = FOOD_DB.filter(x => x.n.includes(q));
+      const box = document.getElementById("dbResults");
+      box.innerHTML = list.map(f => {
+        const mult = grams / 100;
+        const item = {
+          name: `${f.n} (${grams}g)`,
+          kcal: Math.round(f.k * mult),
+          prot: +(f.p * mult).toFixed(1),
+          carb: +(f.c * mult).toFixed(1),
+          fat: +(f.f * mult).toFixed(1),
+          isTreat: !!f.t || document.getElementById("isTreatCheck").checked,
+          micros: normMicro(Object.fromEntries(Object.entries(f.m).map(([k, v]) => [k, v * mult])))
+        };
+        return `<div class="search-item" onclick='addFood(${JSON.stringify(item)})'>
+          <span>${f.n} <small style="color:var(--muted)">(${grams}g)</small></span>
+          <strong>${item.kcal} kcal</strong>
+        </div>`;
+      }).join("");
+    }
+
+    function renderFavs() {
+      const box = document.getElementById("favList");
+      if (!favs.length) {
+        box.innerHTML = `<div class="hint">Tocca un alimento nel diario e premi "⭐ Salva nei preferiti" per ritrovarlo qui con 1 tap.</div>`;
+        return;
+      }
+      box.innerHTML = favs.map((f, i) => `
+        <div class="fav-item">
+          <div>
+            <strong style="font-size:0.9rem;">${f.name}</strong>
+            <div style="font-size:0.74rem; color:var(--muted);">${f.kcal} kcal · P ${f.prot}g · C ${f.carb}g · G ${f.fat}g</div>
+          </div>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" onclick='addFood(${JSON.stringify(f)})'>+</button>
+            <button class="del-btn" onclick="deleteFav(${i})">×</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function deleteFav(idx) {
+      favs.splice(idx, 1);
+      saveAll();
+      renderFavs();
+    }
+
+    function addFood(item) {
+      const meal = document.getElementById("mealSelect").value;
+      const isTreat = item.isTreat !== undefined ? !!item.isTreat : document.getElementById("isTreatCheck").checked;
+      getDayItems().push({
+        id: Date.now() + Math.random(),
+        meal,
+        name: item.name,
+        kcal: Math.round(Number(item.kcal) || 0),
+        prot: +(Number(item.prot) || 0).toFixed(1),
+        carb: +(Number(item.carb) || 0).toFixed(1),
+        fat: +(Number(item.fat) || 0).toFixed(1),
+        isTreat,
+        micros: normMicro(item.micros)
+      });
+      saveAll();
+      render();
+    }
+
+    function addManual() {
+      const name = document.getElementById("mName").value.trim();
+      if (!name) return;
+      addFood({
+        name,
+        kcal: Number(document.getElementById("mKcal").value) || 0,
+        prot: Number(document.getElementById("mProt").value) || 0,
+        carb: Number(document.getElementById("mCarb").value) || 0,
+        fat: Number(document.getElementById("mFat").value) || 0,
+        isTreat: document.getElementById("isTreatCheck").checked,
+        micros: { ...EMPTY_MICRO }
+      });
+      ["mName", "mKcal", "mProt", "mCarb", "mFat"].forEach(id => document.getElementById(id).value = "");
+    }
+
+    function localEstimate(text) {
+      const parts = text.toLowerCase().split(/[,;+\n]+|\be\b/).map(s => s.trim()).filter(Boolean);
+      const added = [];
+      for (const part of parts) {
+        const match = FOOD_DB.find(f => part.includes(f.n));
+        if (!match) continue;
+        let g = 100;
+        const gMatch = part.match(/(\d+(?:[.,]\d+)?)\s*(g|gr|grammi|ml)/);
+        const spoonMatch = part.match(/(\d+)?\s*cucchiai[oa]?/);
+        if (gMatch) g = parseFloat(gMatch[1].replace(",", "."));
+        else if (spoonMatch) g = (parseInt(spoonMatch[1] || "1", 10)) * 10;
+        const mult = g / 100;
+        added.push({
+          name: `${match.n} (${Math.round(g)}g)`,
+          kcal: Math.round(match.k * mult),
+          prot: +(match.p * mult).toFixed(1),
+          carb: +(match.c * mult).toFixed(1),
+          fat: +(match.f * mult).toFixed(1),
+          isTreat: !!match.t || document.getElementById("isTreatCheck").checked,
+          micros: normMicro(Object.fromEntries(Object.entries(match.m).map(([k, v]) => [k, v * mult])))
+        });
+      }
+      return added;
+    }
+
+    async function callGeminiJSON(prompt) {
+      const apiKey = (localStorage.getItem("macrotrack_gemini_key") || "").trim();
+      if (!apiKey) throw new Error("NO_KEY");
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      const j = await r.json();
+      if (!r.ok || j.error) throw new Error(j?.error?.message || `HTTP ${r.status}`);
+      const raw = j?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+      const jsonMatch = raw.match(/\{[\s\S]*\}/);
+      if (!jsonMatch) throw new Error("Risposta non valida dal modello");
+      return JSON.parse(jsonMatch[0]);
+    }
+
+    async function estimateAndAdd() {
+      const text = document.getElementById("aiInput").value.trim();
+      const status = document.getElementById("aiStatus");
+      if (!text) return;
+      const forceTreat = document.getElementById("isTreatCheck").checked;
+      status.textContent = "Stima macro, micronutrienti e categoria in corso...";
+      try {
+        const prompt = `Stima valori nutrizionali (micro: fibre g, ferro mg, calcio mg, potassio mg, magnesio mg, vitC mg, vitD mcg, vitB12 mcg) e indica isTreat (true se dolce/junk/snack processato/sfizio, false se cibo naturale) per: "${text}". Rispondi SOLO con JSON valido: {"items":[{"name":"nome (g)","kcal":123,"prot":10,"carb":20,"fat":5,"isTreat":false,"micros":{"fibre":2,"ferro":0.5,"calcio":100,"potassio":200,"magnesio":20,"vitC":5,"vitD":0,"vitB12":0.4}}]}`;
+        const parsed = await callGeminiJSON(prompt);
+        parsed.items.forEach(it => addFood({ ...it, isTreat: forceTreat || !!it.isTreat }));
+        document.getElementById("aiInput").value = "";
+        status.textContent = `Aggiunti ${parsed.items.length} alimenti con Gemini AI.`;
+      } catch (e) {
+        if (e.message === "NO_KEY") {
+          const res = localEstimate(text);
+          if (res.length) {
+            res.forEach(addFood);
+            document.getElementById("aiInput").value = "";
+            status.textContent = `Aggiunti ${res.length} alimenti (stima locale).`;
+          } else {
+            status.textContent = "Inserisci una chiave API per stimare alimenti non presenti nel database.";
+          }
+        } else {
+          status.textContent = `Errore Gemini: ${e.message}`;
+        }
+      }
+    }
+
+    async function checkTreatFit() {
+      const txt = document.getElementById("checkTreatInput").value.trim();
+      const out = document.getElementById("checkTreatResult");
+      if (!txt) return;
+      const items = getDayItems();
+      const eaten = items.reduce((a, b) => a + b.kcal, 0);
+      const treatUsed = items.filter(x => x.isTreat).reduce((a, b) => a + b.kcal, 0);
+      const budget = Math.round(targets.kcal * 0.20);
+      const leftTotal = targets.kcal - eaten;
+      const leftTreat = budget - treatUsed;
+      out.textContent = "Calcolo in corso...";
+      try {
+        const prompt = `Stima SOLO calorie totali e porzione consigliata per rientrare in ${Math.max(0, leftTreat)} kcal di sfizi (totale rimanente oggi: ${Math.max(0, leftTotal)} kcal) per: "${txt}". Rispondi SOLO JSON: {"kcal":200,"tip":"consiglio breve in italiano"}`;
+        const parsed = await callGeminiJSON(prompt);
+        const k = Math.round(Number(parsed.kcal) || 0);
+        if (k <= leftTotal && k <= leftTreat) {
+          out.innerHTML = `<span style="color:#86efac;">✅ Ci sta alla grande! (~${k} kcal).</span> ${parsed.tip || ""}`;
+        } else {
+          out.innerHTML = `<span style="color:#fed7aa;">⚖️ ~${k} kcal:</span> supera un po' il budget sfizi (${leftTreat} kcal) o il target di oggi (${leftTotal} kcal). ${parsed.tip || "Puoi fare mezza porzione oppure spalmarlo sulla settimana senza stress."}`;
+        }
+      } catch (e) {
+        const res = localEstimate(txt);
+        const k = res.reduce((a, b) => a + b.kcal, 0);
+        if (k > 0) {
+          out.textContent = `Stima locale: ~${k} kcal. Rimanenti oggi: ${leftTotal} kcal (budget extra: ${leftTreat} kcal).`;
+        } else {
+          out.textContent = `Inserisci una chiave API per stimare qualsiasi sfizio.`;
+        }
+      }
+    }
+
+    function saveBodyMetrics() {
+      bodyLog[currentDate] = {
+        weight: document.getElementById("bodyWeight").value || "",
+        waist: document.getElementById("bodyWaist").value || "",
+        hips: document.getElementById("bodyHips").value || ""
+      };
+      saveAll();
+      document.getElementById("bodyStatus").textContent = "Misurazione salvata per " + currentDate;
+      render();
+    }
+
+    function saveActivity() {
+      actLog[currentDate] = {
+        steps: document.getElementById("actSteps").value || "",
+        min: document.getElementById("actMin").value || ""
+      };
+      saveAll();
+      document.getElementById("actStatus").textContent = "Attività salvata per " + currentDate;
+    }
+
+    function openDetail(id) {
+      const item = getDayItems().find(x => x.id === id);
+      if (!item) return;
+      currentDetailItem = item;
+      const m = normMicro(item.micros);
+      document.getElementById("detailTitle").textContent = item.name;
+      document.getElementById("detailMacros").textContent = `${item.kcal} kcal · Proteine ${item.prot}g · Carboidrati ${item.carb}g · Grassi ${item.fat}g · ${item.isTreat ? "Sfizio / Extra" : "Alimento naturale"}`;
+      document.getElementById("detailMicros").innerHTML = `
+        <div class="micro-box"><span>Fibre</span><strong>${m.fibre} g</strong></div>
+        <div class="micro-box"><span>Ferro</span><strong>${m.ferro} mg</strong></div>
+        <div class="micro-box"><span>Calcio</span><strong>${m.calcio} mg</strong></div>
+        <div class="micro-box"><span>Potassio</span><strong>${m.potassio} mg</strong></div>
+        <div class="micro-box"><span>Magnesio</span><strong>${m.magnesio} mg</strong></div>
+        <div class="micro-box"><span>Vitamina C</span><strong>${m.vitC} mg</strong></div>
+        <div class="micro-box"><span>Vitamina D</span><strong>${m.vitD} mcg</strong></div>
+        <div class="micro-box"><span>Vitamina B12</span><strong>${m.vitB12} mcg</strong></div>
+      `;
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    function saveCurrentToFav() {
+      if (!currentDetailItem) return;
+      favs.push({
+        name: currentDetailItem.name,
+        kcal: currentDetailItem.kcal,
+        prot: currentDetailItem.prot,
+        carb: currentDetailItem.carb,
+        fat: currentDetailItem.fat,
+        isTreat: currentDetailItem.isTreat,
+        micros: normMicro(currentDetailItem.micros)
+      });
+      saveAll();
+      closeModal("detailModal");
+      document.getElementById("aiStatus").textContent = "Salvato nei ⭐ Preferiti!";
+    }
+
+    function removeItem(e, id) {
+      e.stopPropagation();
+      data[currentDate] = getDayItems().filter(x => x.id !== id);
+      saveAll();
+      render();
+    }
+
+    function openSettings() {
+      document.getElementById("apiKeyInput").value = localStorage.getItem("macrotrack_gemini_key") || "";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function saveApiKey() {
+      localStorage.setItem("macrotrack_gemini_key", document.getElementById("apiKeyInput").value.trim());
+      closeModal("settingsModal");
+      document.getElementById("aiStatus").textContent = "Chiave API salvata sul telefono.";
+    }
+    function openBackup() { document.getElementById("backupModal").classList.add("open"); }
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify({ data, targets, favs, bodyLog, actLog }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = `macrotrack-backup-${currentDate}.json`; a.click();
+      URL.revokeObjectURL(url);
+    }
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const obj = JSON.parse(ev.target.result);
+          if (obj.data) data = obj.data;
+          if (obj.targets) targets = obj.targets;
+          if (obj.favs) favs = obj.favs;
+          if (obj.bodyLog) bodyLog = obj.bodyLog;
+          if (obj.actLog) actLog = obj.actLog;
+          saveAll();
+          render();
+          closeModal("backupModal");
+          alert("Backup ripristinato!");
+        } catch (err) { alert("File JSON non valido."); }
+      };
+      reader.readAsText(file);
+    }
+    function openReset() { document.getElementById("resetModal").classList.add("open"); }
+    function confirmReset() { data[currentDate] = []; saveAll(); closeModal("resetModal"); render(); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+
+    function getLast7Days() {
+      const res = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(currentDate);
+        d.setDate(d.getDate() - i);
+        const s = d.toISOString().slice(0, 10);
+        const items = data[s] || [];
+        res.push({
+          date: s,
+          lbl: s.slice(8, 10),
+          kcal: items.reduce((a, b) => a + b.kcal, 0),
+          prot: items.reduce((a, b) => a + b.prot, 0)
+        });
+      }
+      return res;
+    }
+
+    function render() {
+      document.getElementById("dateLabel").textContent = currentDate;
+      document.getElementById("kcalInput").value = targets.kcal;
+      document.getElementById("goalSelect").value = targets.goal;
+
+      const r = RATIOS[targets.goal] || RATIOS.cut;
+      const tP = Math.round((targets.kcal * r.p) / 4);
+      const tC = Math.round((targets.kcal * r.c) / 4);
+      const tF = Math.round((targets.kcal * r.f) / 9);
+
+      const items = getDayItems();
+      const sK = items.reduce((a, b) => a + b.kcal, 0);
+      const sP = +items.reduce((a, b) => a + b.prot, 0).toFixed(1);
+      const sC = +items.reduce((a, b) => a + b.carb, 0).toFixed(1);
+      const sF = +items.reduce((a, b) => a + b.fat, 0).toFixed(1);
+
+      const totM = { ...EMPTY_MICRO };
+      for (const it of items) {
+        const m = normMicro(it.micros);
+        for (const k of Object.keys(EMPTY_MICRO)) totM[k] += m[k];
+      }
+
+      const treatBudget = Math.round(targets.kcal * 0.20);
+      const treatUsed = items.filter(x => x.isTreat).reduce((a, b) => a + b.kcal, 0);
+      const treatLeft = treatBudget - treatUsed;
+
+      document.getElementById("kcalEaten").textContent = sK;
+      document.getElementById("kcalLeft").textContent = `/ ${targets.kcal} kcal`;
+      const pct = Math.min(1, sK / targets.kcal);
+      const ringEl = document.getElementById("ring");
+      ringEl.style.strokeDashoffset = (314.16 * (1 - pct)).toFixed(2);
+      ringEl.style.stroke = sK > targets.kcal ? "#fb923c" : "#22c55e";
+
+      document.getElementById("protText").textContent = `${sP} / ${tP} g`;
+      document.getElementById("carbText").textContent = `${sC} / ${tC} g`;
+      document.getElementById("fatText").textContent = `${sF} / ${tF} g`;
+      document.getElementById("protBar").style.width = `${Math.min(100, (sP / tP) * 100)}%`;
+      document.getElementById("carbBar").style.width = `${Math.min(100, (sC / tC) * 100)}%`;
+      document.getElementById("fatBar").style.width = `${Math.min(100, (sF / tF) * 100)}%`;
+
+      const satScore = sK === 0 ? "—" : (sP >= tP * 0.8 && totM.fibre >= 18 ? "Alta 🔥" : sP >= tP * 0.5 ? "Media 👍" : "Bassa");
+      document.getElementById("satietyPill").textContent = `Sazietà: ${satScore}`;
+      document.getElementById("treatBudgetPill").textContent = treatLeft >= 0 ? `Extra liberi: ${treatLeft} kcal` : `Extra: +${Math.abs(treatLeft)} kcal`;
+
+      const days7 = getLast7Days();
+      const activeDays = days7.filter(d => d.kcal > 0);
+      const avgK7 = activeDays.length ? Math.round(activeDays.reduce((a, b) => a + b.kcal, 0) / activeDays.length) : 0;
+      const avgP7 = activeDays.length ? Math.round(activeDays.reduce((a, b) => a + b.prot, 0) / activeDays.length) : 0;
+      document.getElementById("weekAvgPill").textContent = `Media 7g: ${avgK7} kcal`;
+
+      const diff = sK - targets.kcal;
+      const adv = document.getElementById("gentleAdvice");
+      if (sK === 0) adv.textContent = "Inizia la giornata con una buona dose di proteine e fibre.";
+      else if (diff > 50) adv.textContent = `Nessun problema: sei +${diff} kcal rispetto al target di oggi. Puoi compensare con -${Math.round(diff / 6)} kcal nei prossimi 6 giorni o una passeggiata in più.`;
+      else adv.textContent = `Ottimo ritmo! Ti restano ${Math.max(0, targets.kcal - sK)} kcal per oggi.`;
+
+      document.getElementById("treatBudgetVal").textContent = `${treatBudget} kcal`;
+      document.getElementById("treatUsedVal").textContent = `${treatUsed} kcal`;
+      document.getElementById("treatLeftVal").textContent = treatLeft >= 0 ? `rimangono ${treatLeft} kcal` : `superato di ${Math.abs(treatLeft)} kcal`;
+      document.getElementById("treatMeterBar").style.width = `${Math.min(100, (treatUsed / Math.max(1, treatBudget)) * 100)}%`;
+      document.getElementById("treatMsg").textContent = treatLeft >= 0
+        ? "Sei perfettamente nella regola 80/20: puoi concederti uno sfizio senza alcun senso di colpa."
+        : "Oggi gli sfizi hanno superato il 20%: domani torna semplicemente sui tuoi cibi naturali abituali.";
+
+      const bm = bodyLog[currentDate] || {};
+      document.getElementById("bodyWeight").value = bm.weight || "";
+      document.getElementById("bodyWaist").value = bm.waist || "";
+      document.getElementById("bodyHips").value = bm.hips || "";
+
+      const ac = actLog[currentDate] || {};
+      document.getElementById("actSteps").value = ac.steps || "";
+      document.getElementById("actMin").value = ac.min || "";
+
+      const meals = ["Colazione", "Pranzo", "Cena", "Spuntini"];
+      document.getElementById("mealsContainer").innerHTML = meals.map(m => {
+        const list = items.filter(x => x.meal === m);
+        const sum = list.reduce((a, b) => a + b.kcal, 0);
+        return `<div class="card">
+          <div class="card-title"><h3>${m}</h3><small>${sum} kcal</small></div>
+          ${list.length === 0 ? `<small style="color:var(--muted)">Nessun alimento</small>` :
+            list.map(x => {
+              const mic = normMicro(x.micros);
+              const chips = [
+                mic.fibre ? `Fibre ${mic.fibre}g` : "",
+                mic.ferro ? `Fe ${mic.ferro}mg` : "",
+                mic.calcio ? `Ca ${mic.calcio}mg` : "",
+                mic.vitC ? `Vit C ${mic.vitC}mg` : "",
+                mic.vitD ? `Vit D ${mic.vitD}mcg` : "",
+                mic.vitB12 ? `B12 ${mic.vitB12}mcg` : ""
+              ].filter(Boolean).slice(0, 4);
+              return `<div class="food-item" onclick="openDetail(${x.id})">
+                <div class="info">
+                  <strong>${x.name} <span class="badge ${x.isTreat ? 'badge-treat' : 'badge-nat'}">${x.isTreat ? 'Sfizio' : 'Naturale'}</span></strong>
+                  <small>${x.kcal} kcal · P ${x.prot}g · C ${x.carb}g · G ${x.fat}g</small>
+                  ${chips.length ? `<div class="chips">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>` : ""}
+                </div>
+                <button class="del-btn" onclick="removeItem(event, ${x.id})">×</button>
+              </div>`;
+            }).join("")}
+        </div>`;
+      }).join("");
+
+      document.getElementById("microSummary").innerHTML = `
+        <div class="micro-box"><span>Fibre</span><strong>${totM.fibre.toFixed(1)} g</strong></div>
+        <div class="micro-box"><span>Ferro</span><strong>${totM.ferro.toFixed(1)} mg</strong></div>
+        <div class="micro-box"><span>Calcio</span><strong>${Math.round(totM.calcio)} mg</strong></div>
+        <div class="micro-box"><span>Potassio</span><strong>${Math.round(totM.potassio)} mg</strong></div>
+        <div class="micro-box"><span>Magnesio</span><strong>${Math.round(totM.magnesio)} mg</strong></div>
+        <div class="micro-box"><span>Vitamina C</span><strong>${totM.vitC.toFixed(1)} mg</strong></div>
+        <div class="micro-box"><span>Vitamina D</span><strong>${totM.vitD.toFixed(1)} mcg</strong></div>
+        <div class="micro-box"><span>Vitamina B12</span><strong>${totM.vitB12.toFixed(2)} mcg</strong></div>
+      `;
+
+      document.getElementById("avgKcal7").textContent = `${avgK7} kcal`;
+      document.getElementById("avgDiff7").textContent = avgK7 === 0 ? "nessun dato" : (avgK7 <= targets.kcal ? "in linea col target" : `+${avgK7 - targets.kcal} kcal vs target`);
+      document.getElementById("avgProt7").textContent = `${avgP7} g`;
+
+      const maxK = Math.max(targets.kcal * 1.15, ...days7.map(d => d.kcal), 100);
+      document.getElementById("weekBars").innerHTML = days7.map(d => {
+        const h = Math.round((d.kcal / maxK) * 100);
+        return `<div class="w-col">
+          <div class="w-val">${d.kcal ? d.kcal : ''}</div>
+          <div class="w-bar ${d.kcal > targets.kcal ? 'over' : ''}" style="height:${Math.max(4, h)}%"></div>
+          <div class="w-lbl">${d.lbl}</div>
+        </div>`;
+      }).join("");
+
+      const bKeys = Object.keys(bodyLog).sort().reverse().slice(0, 10);
+      document.getElementById("weightHistory").innerHTML = bKeys.length
+        ? bKeys.map(k => {
+            const b = bodyLog[k];
+            return `<div style="display:flex; justify-content:space-between; padding:6px 0; border-top:1px solid var(--border); font-size:0.84rem;">
+              <span>${k}</span>
+              <strong>${b.weight ? b.weight + ' kg' : '—'} ${b.waist ? '· Vita ' + b.waist + 'cm' : ''} ${b.hips ? '· Fianchi ' + b.hips + 'cm' : ''}</strong>
+            </div>`;
+          }).join("")
+        : "Nessuna pesata salvata ancora.";
+    }
+
+    render();
+  </script>
+</body>
+</html>
